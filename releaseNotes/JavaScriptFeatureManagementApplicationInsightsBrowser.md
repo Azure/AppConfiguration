@@ -2,6 +2,12 @@
 
 [Source code][source_code] | [Package (npm)][package] | [Samples][samples]
 
+## 2.3.2 - December 3, 2026
+
+### Enhancements
+
+* Updated `@microsoft/feature-management` dependency to `2.3.2`.
+
 ## 2.3.0 - March 10, 2026
 
 ### Enhancements
