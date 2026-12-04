@@ -2,6 +2,13 @@
 
 [Source code][source_code] | [Samples][samples]
 
+## 2.3.0 - December 4, 2026
+
+### Bug Fixes
+
+* Corrected type hints for `FeatureManager.is_enabled` and `FeatureManager.get_variant` in both sync and async APIs to support calls without a user identifier and calls with a positional `TargetingContext`, including custom keyword arguments.
+* Fixed a bug where `TargetingContext` instances created without explicit groups shared the same mutable group list, allowing changes to one context's groups to affect other contexts.
+
 ## 2.1.0 - April 25, 2025
 
 ### Enhancements
