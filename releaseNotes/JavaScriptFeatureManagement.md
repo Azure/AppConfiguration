@@ -2,6 +2,12 @@
 
 [Source code][source_code] | [Package (npm)][package] | [Samples][samples]
 
+## 2.3.2 - December 3, 2026
+
+### Bug Fixes
+
+* Fixed recurring `TimeWindowFilter` evaluation for schedules starting on Sunday, occurrence counting for `Numbered` ranges, and time window shifts caused by daylight saving time changes in the local time zone. [#203](https://github.com/microsoft/FeatureManagement-JavaScript/pull/203)
+
 ## 2.3.1 - April 17, 2026
 
 ### Bug Fixes
