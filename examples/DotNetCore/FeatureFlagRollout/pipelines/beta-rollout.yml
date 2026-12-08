@@ -1,0 +1,20 @@
+# Rolls out the Beta feature flag to 10%, 50%, and then 100% of users.
+trigger: none
+
+variables:
+  azureServiceConnection: <service-connection-name>
+  appConfigurationEndpoint: <app-configuration-endpoint>
+  featureFlagName: Beta
+  guardrailResourceGroup: <resource-group>
+  guardrailAlertRule: scheduledqueryrules/beta-rollout-guardrail
+
+stages:
+- template: templates/rollout-step.yml
+  parameters:
+    percentage: 10
+- template: templates/rollout-step.yml
+  parameters:
+    percentage: 50
+- template: templates/rollout-step.yml
+  parameters:
+    percentage: 100

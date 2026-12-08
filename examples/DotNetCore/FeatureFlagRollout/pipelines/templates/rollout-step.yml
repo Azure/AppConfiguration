@@ -1,0 +1,55 @@
+# One rollout step: gives the feature to a percentage of users, and then checks the guardrail alert.
+# If a check fails, the step sets the percentage back to 0%, and the later steps are skipped.
+parameters:
+- name: percentage
+  type: number
+- name: guardrailChecks
+  type: object
+  default: [1, 2, 3]
+- name: minutesBetweenChecks
+  type: number
+  default: 5
+
+stages:
+- stage: Rollout_${{ parameters.percentage }}
+  displayName: Roll out to ${{ parameters.percentage }}%
+  jobs:
+  - deployment: Rollout
+    displayName: Roll out to ${{ parameters.percentage }}%
+    environment: production
+    pool:
+      vmImage: ubuntu-latest
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - template: set-rollout-percentage.yml
+            parameters:
+              percentage: ${{ parameters.percentage }}
+        # At 100%, there are no users without the feature to compare with.
+        ${{ if lt(parameters.percentage, 100) }}:
+          postRouteTraffic:
+            pool: server
+            steps:
+            - ${{ each check in parameters.guardrailChecks }}:
+              - task: Delay@1
+                displayName: Wait ${{ parameters.minutesBetweenChecks }} minutes (check ${{ check }})
+                inputs:
+                  delayForMinutes: ${{ parameters.minutesBetweenChecks }}
+              - task: AzureMonitor@1
+                displayName: Check the guardrail alert (check ${{ check }})
+                inputs:
+                  connectedServiceNameARM: $(azureServiceConnection)
+                  ResourceGroupName: $(guardrailResourceGroup)
+                  filterType: alertrule
+                  alertRule: $(guardrailAlertRule)
+                  severity: Sev0,Sev1,Sev2,Sev3,Sev4
+                  timeRange: 30d
+                  alertState: New,Acknowledged,Closed
+                  monitorCondition: Fired
+        on:
+          failure:
+            steps:
+            - template: set-rollout-percentage.yml
+              parameters:
+                percentage: 0

@@ -1,0 +1,31 @@
+{
+  "Demo": {
+    "SimulateBug": true
+  },
+  "feature_management": {
+    "feature_flags": [
+      {
+        "id": "Beta",
+        "description": "Rolled out by the beta-rollout pipeline.",
+        "enabled": true,
+        "conditions": {
+          "client_filters": [
+            {
+              "name": "Microsoft.Targeting",
+              "parameters": {
+                "Audience": {
+                  "Users": [],
+                  "Groups": [],
+                  "DefaultRolloutPercentage": 0
+                }
+              }
+            }
+          ]
+        },
+        "telemetry": {
+          "enabled": true
+        }
+      }
+    ]
+  }
+}
