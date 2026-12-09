@@ -4,6 +4,20 @@ This example rolls out a feature flag in steps with Azure Pipelines, and rolls i
 
 ![A pipeline run that rolled back the feature flag at 10%](media/rolled-back.png)
 
+## Files
+
+| File | What it does |
+| --- | --- |
+| *azure.yaml* | Tells the Azure Developer CLI (`azd`) that this folder is a project, and prints the values that you need after `azd up`. |
+| *infra/main.bicep* | The Azure resources that `azd up` creates: an App Configuration store with the **Beta** feature flag, an Application Insights resource, and the guardrail alert. |
+| *infra/guardrail.bicep*, *infra/guardrail.kql* | The guardrail alert and its query. The alert fires when requests that get Beta fail more often than requests that don't. |
+| *pipelines/beta-rollout.yml* | The pipeline. It rolls out Beta to 10%, 50%, and then 100% of users. |
+| *pipelines/templates/rollout-step.yml* | One rollout step. It sets the percentage, and then checks the guardrail alert. If the alert fires, it sets the percentage back to 0%. |
+| *pipelines/templates/set-rollout-percentage.yml* | Sets the rollout percentage of Beta with the Azure CLI. |
+| *app* | A web app that uses Beta, and sends telemetry to Application Insights. |
+
+The guardrail and pipeline files are the same as in the tutorial.
+
 ## Prerequisites
 
 - An Azure subscription in which you can assign roles, and an Azure DevOps project.
@@ -11,7 +25,9 @@ This example rolls out a feature flag in steps with Azure Pipelines, and rolls i
 
 ## Run the demo
 
-1. Create an App Configuration store with the **Beta** feature flag, an Application Insights resource, and the guardrail alert. When it finishes, `azd` prints the values that you need in the next steps.
+Run all commands in this folder, where *azure.yaml* is.
+
+1. Create the Azure resources in *infra/main.bicep*. When `azd up` finishes, it prints the values that you need in the next steps.
 
     ```console
     azd up
