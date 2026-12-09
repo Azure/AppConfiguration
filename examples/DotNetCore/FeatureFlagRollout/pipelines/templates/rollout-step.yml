@@ -43,8 +43,6 @@ stages:
                   ResourceGroupName: $(guardrailResourceGroup)
                   filterType: alertrule
                   alertRule: $(guardrailAlertRule)
-                  severity: Sev0,Sev1,Sev2,Sev3,Sev4
-                  timeRange: 30d
                   alertState: New,Acknowledged,Closed
                   monitorCondition: Fired
         on:
