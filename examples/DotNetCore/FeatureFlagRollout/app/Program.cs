@@ -6,15 +6,18 @@ using OpenTelemetry;
 
 var builder = WebApplication.CreateBuilder(args);
 
-if (!Uri.TryCreate(builder.Configuration["AZURE_APPCONFIGURATION_ENDPOINT"], UriKind.Absolute, out Uri? endpoint))
+string? endpoint = builder.Configuration["AZURE_APPCONFIGURATION_ENDPOINT"];
+string? connectionString = builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"];
+
+if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(connectionString))
 {
-    throw new InvalidOperationException("Set the AZURE_APPCONFIGURATION_ENDPOINT environment variable to the endpoint of your App Configuration store.");
+    throw new InvalidOperationException("Set AZURE_APPCONFIGURATION_ENDPOINT and APPLICATIONINSIGHTS_CONNECTION_STRING in appsettings.json or as environment variables.");
 }
 
 // Load the Beta feature flag, and check for changes every 30 seconds.
 builder.Configuration.AddAzureAppConfiguration(options =>
 {
-    options.Connect(endpoint, new DefaultAzureCredential())
+    options.Connect(new Uri(endpoint), new DefaultAzureCredential())
         .UseFeatureFlags(featureFlags => featureFlags.SetRefreshInterval(TimeSpan.FromSeconds(30)));
 });
 
@@ -27,7 +30,7 @@ var openTelemetry = builder.Services.AddOpenTelemetry();
 openTelemetry.AddFeatureManagementProcessors();
 openTelemetry.UseAzureMonitor(options =>
 {
-    options.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"];
+    options.ConnectionString = connectionString;
     // Demo only: keep all requests. The default sampling keeps too few of 10 requests a second for the alert.
     options.TracesPerSecond = null;
     options.SamplingRatio = 1.0F;

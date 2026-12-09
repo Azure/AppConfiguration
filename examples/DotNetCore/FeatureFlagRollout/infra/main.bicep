@@ -35,7 +35,7 @@ resource appConfiguration 'Microsoft.AppConfiguration/configurationStores@2024-0
   }
 }
 
-// Lets you run the app and change the demo settings.
+// Lets you run the app.
 resource appConfigurationDataOwner 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(appConfiguration.id, deployer().objectId, 'App Configuration Data Owner')
   scope: appConfiguration

@@ -21,7 +21,7 @@ This example rolls out a feature flag in steps with Azure Pipelines, and rolls i
 
 1. Create the pipeline from the *pipelines* folder. Follow [Give the pipeline access to Azure](https://learn.microsoft.com/azure/azure-app-configuration/howto-guarded-rollout-azure-pipelines#give-the-pipeline-access-to-azure) and [Create the pipeline](https://learn.microsoft.com/azure/azure-app-configuration/howto-guarded-rollout-azure-pipelines#create-the-pipeline) in the tutorial. In *pipelines/beta-rollout.yml*, use `AZURE_APPCONFIGURATION_ENDPOINT` for `appConfigurationEndpoint`, and `AZURE_RESOURCE_GROUP` for `guardrailResourceGroup`.
 
-1. Set the environment variables `AZURE_APPCONFIGURATION_ENDPOINT` and `APPLICATIONINSIGHTS_CONNECTION_STRING`, and then start the app. Keep it running. The app simulates 2,000 users. Every 30 seconds, it prints how many requests got Beta and how many failed.
+1. Set `AZURE_APPCONFIGURATION_ENDPOINT` and `APPLICATIONINSIGHTS_CONNECTION_STRING` in *app/appsettings.json* or as environment variables, and then start the app. Keep it running. The app simulates 2,000 users. Every 30 seconds, it prints how many requests got Beta and how many failed.
 
     ```console
     dotnet run --project app
