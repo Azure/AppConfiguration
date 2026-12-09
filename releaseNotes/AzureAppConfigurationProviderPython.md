@@ -6,7 +6,7 @@
 
 ### Bug Fixes
 
-* Pinned `azure-appconfiguration` to `1.11.0b1` so the provider can import the preview `FeatureFlag` and `FeatureFlagClient` types. Installing an SDK version without those types previously caused an `ImportError`.
+* Pinned `azure-appconfiguration` to `1.11.0b1` so the provider can import the preview `FeatureFlag` and `FeatureFlagClient` types. Installing an SDK version without those types previously caused an `ImportError`. [#50180](https://github.com/Azure/azure-sdk-for-python/pull/50180)
 
 ## 2.4.0 - February 17, 2026
 
