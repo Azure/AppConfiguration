@@ -3,6 +3,7 @@
 parameters:
 - name: percentage
   type: number
+# The alert is checked once for each number. To check more or fewer times, add or remove numbers.
 - name: guardrailChecks
   type: object
   default: [1, 2, 3]
@@ -31,6 +32,7 @@ stages:
           postRouteTraffic:
             pool: server
             steps:
+            # For each check: wait, and then check the alert. If the alert fired, the check fails.
             - ${{ each check in parameters.guardrailChecks }}:
               - task: Delay@1
                 displayName: Wait ${{ parameters.minutesBetweenChecks }} minutes (check ${{ check }})
