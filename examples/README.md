@@ -20,7 +20,7 @@ This example demonstrates how to enable dynamic configuration from App Configura
 
 ### [Feature Flag Rollout](./DotNetCore/FeatureFlagRollout)
 
-This example rolls out a feature flag to more and more users with Azure Pipelines, and rolls it back automatically when an Azure Monitor alert shows that requests with the feature fail more often. A setup wizard creates the Azure resources and an Azure DevOps project, and a traffic generator simulates users.
+This example rolls out a feature flag to more and more users with Azure Pipelines, and rolls it back automatically when an Azure Monitor alert shows that requests with the feature fail more often. `azd up` creates the Azure resources, and the app simulates its own users.
 
 ### [Web App](./DotNetCore/WebDemo)
 
