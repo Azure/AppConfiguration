@@ -2,6 +2,12 @@
 
 [Source code][source_code] | [Package (Pypi)][package] | [Samples][samples]
 
+## 2.6.0b2 - December 9, 2026
+
+### Bug Fixes
+
+* Pinned `azure-appconfiguration` to `1.11.0b1` so the provider can import the preview `FeatureFlag` and `FeatureFlagClient` types. Installing an SDK version without those types previously caused an `ImportError`.
+
 ## 2.4.0 - February 17, 2026
 
 ### Features
