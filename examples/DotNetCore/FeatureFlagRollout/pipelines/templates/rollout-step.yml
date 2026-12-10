@@ -17,8 +17,6 @@ stages:
   jobs:
   - job: Rollout
     displayName: Roll out
-    pool:
-      vmImage: ubuntu-latest
     steps:
     - template: set-rollout-percentage.yml
       parameters:
@@ -45,14 +43,11 @@ stages:
             filterType: alertrule
             alertRule: $(guardrailAlertRule)
             alertState: New,Acknowledged,Closed
-            monitorCondition: Fired
 
     - job: Rollback
       displayName: Roll back
       dependsOn: Check
       condition: failed()
-      pool:
-        vmImage: ubuntu-latest
       steps:
       - template: set-rollout-percentage.yml
         parameters:
