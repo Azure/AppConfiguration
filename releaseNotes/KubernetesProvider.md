@@ -2,6 +2,12 @@
 
 [Image][image] | [Sample][sample]
 
+## 2.6.9 - November 19, 2026
+
+### Enhancements
+
+* Rebuilt the image with Go 1.26.11, which includes security fixes, and the latest Azure Linux 3.0 base image. This release has no code changes.
+
 ## 2.6.8 - October 23, 2026
 
 ### Enhancements
