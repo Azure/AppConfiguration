@@ -2,6 +2,12 @@
 
 [Image][image] | [Sample][sample]
 
+## 2.6.10 - December 10, 2026
+
+### Enhancements
+
+* Hardened the Helm chart by quoting the `logVerbosity` value in the provider's container arguments. [#216](https://github.com/Azure/AppConfiguration-KubernetesProvider/pull/216)
+
 ## 2.6.9 - November 19, 2026
 
 ### Enhancements
