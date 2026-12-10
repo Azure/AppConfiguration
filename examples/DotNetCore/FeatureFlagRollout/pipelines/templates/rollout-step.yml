@@ -15,41 +15,45 @@ stages:
 - stage: Rollout_${{ parameters.percentage }}
   displayName: Roll out to ${{ parameters.percentage }}%
   jobs:
-  - deployment: Rollout
-    displayName: Roll out to ${{ parameters.percentage }}%
-    environment: production
+  - job: Rollout
+    displayName: Roll out
     pool:
       vmImage: ubuntu-latest
-    strategy:
-      runOnce:
-        deploy:
-          steps:
-          - template: set-rollout-percentage.yml
-            parameters:
-              percentage: ${{ parameters.percentage }}
-        # At 100%, there are no users without the feature to compare with.
-        ${{ if lt(parameters.percentage, 100) }}:
-          postRouteTraffic:
-            pool: server
-            steps:
-            # For each check: wait, and then check the alert. If the alert fired, the check fails.
-            - ${{ each check in parameters.guardrailChecks }}:
-              - task: Delay@1
-                displayName: Wait ${{ parameters.minutesBetweenChecks }} minutes (check ${{ check }})
-                inputs:
-                  delayForMinutes: ${{ parameters.minutesBetweenChecks }}
-              - task: AzureMonitor@1
-                displayName: Check the guardrail alert (check ${{ check }})
-                inputs:
-                  connectedServiceNameARM: $(azureServiceConnection)
-                  ResourceGroupName: $(guardrailResourceGroup)
-                  filterType: alertrule
-                  alertRule: $(guardrailAlertRule)
-                  alertState: New,Acknowledged,Closed
-                  monitorCondition: Fired
-        on:
-          failure:
-            steps:
-            - template: set-rollout-percentage.yml
-              parameters:
-                percentage: 0
+    steps:
+    - template: set-rollout-percentage.yml
+      parameters:
+        percentage: ${{ parameters.percentage }}
+
+  # At 100%, there are no users without the feature to compare with.
+  - ${{ if lt(parameters.percentage, 100) }}:
+    - job: Check
+      displayName: Check the guardrail alert
+      dependsOn: Rollout
+      pool: server
+      steps:
+      # For each check: wait, and then check the alert. If the alert fired, the check fails.
+      - ${{ each check in parameters.guardrailChecks }}:
+        - task: Delay@1
+          displayName: Wait ${{ parameters.minutesBetweenChecks }} minutes (check ${{ check }})
+          inputs:
+            delayForMinutes: ${{ parameters.minutesBetweenChecks }}
+        - task: AzureMonitor@1
+          displayName: Check the guardrail alert (check ${{ check }})
+          inputs:
+            connectedServiceNameARM: $(azureServiceConnection)
+            ResourceGroupName: $(guardrailResourceGroup)
+            filterType: alertrule
+            alertRule: $(guardrailAlertRule)
+            alertState: New,Acknowledged,Closed
+            monitorCondition: Fired
+
+    - job: Rollback
+      displayName: Roll back
+      dependsOn: Check
+      condition: failed()
+      pool:
+        vmImage: ubuntu-latest
+      steps:
+      - template: set-rollout-percentage.yml
+        parameters:
+          percentage: 0

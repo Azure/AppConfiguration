@@ -1,6 +1,6 @@
 # Azure App Configuration - Feature flag rollout with automatic rollback
 
-This example rolls out a feature flag in steps with Azure Pipelines, and rolls it back automatically when an Azure Monitor alert fires. It's a runnable version of the tutorial [Roll out a feature flag with automatic rollback](https://learn.microsoft.com/azure/azure-app-configuration/howto-guarded-rollout-azure-pipelines).
+This example rolls out a feature flag in steps with Azure Pipelines, and rolls it back automatically when an Azure Monitor alert fires. It's a runnable version of the tutorials [Roll out a feature flag in stages](https://learn.microsoft.com/azure/azure-app-configuration/howto-staged-rollout-azure-pipelines) and [Roll back a feature flag automatically](https://learn.microsoft.com/azure/azure-app-configuration/howto-guarded-rollout-azure-pipelines).
 
 ![A pipeline run that rolled back the feature flag at 10%](media/rolled-back.png)
 
@@ -16,7 +16,7 @@ This example rolls out a feature flag in steps with Azure Pipelines, and rolls i
 | *pipelines/templates/set-rollout-percentage.yml* | Sets the rollout percentage of Beta with the Azure CLI. |
 | *app* | A web app that uses Beta, and sends telemetry to Application Insights. |
 
-The guardrail and pipeline files are the same as in the tutorial.
+The guardrail and pipeline files are the same as in the second tutorial.
 
 ## Prerequisites
 
@@ -33,9 +33,9 @@ Run all commands in this folder, where *azure.yaml* is.
     azd up
     ```
 
-    To use your own App Configuration store and Application Insights resource instead, [create the feature flag](https://learn.microsoft.com/azure/azure-app-configuration/howto-guarded-rollout-azure-pipelines#create-the-feature-flag) and [the alert](https://learn.microsoft.com/azure/azure-app-configuration/howto-guarded-rollout-azure-pipelines#create-the-alert) as described in the tutorial.
+    To use your own App Configuration store and Application Insights resource instead, [create the feature flag](https://learn.microsoft.com/azure/azure-app-configuration/howto-staged-rollout-azure-pipelines#create-the-feature-flag), [enable its telemetry](https://learn.microsoft.com/azure/azure-app-configuration/howto-guarded-rollout-azure-pipelines#enable-telemetry-for-the-feature-flag), and [create the alert](https://learn.microsoft.com/azure/azure-app-configuration/howto-guarded-rollout-azure-pipelines#create-the-alert) as described in the tutorials.
 
-1. Create the pipeline from the *pipelines* folder. Follow [Give the pipeline access to Azure](https://learn.microsoft.com/azure/azure-app-configuration/howto-guarded-rollout-azure-pipelines#give-the-pipeline-access-to-azure) and [Create the pipeline](https://learn.microsoft.com/azure/azure-app-configuration/howto-guarded-rollout-azure-pipelines#create-the-pipeline) in the tutorial. In *pipelines/beta-rollout.yml*, use `AZURE_APPCONFIGURATION_ENDPOINT` for `appConfigurationEndpoint`, and `AZURE_RESOURCE_GROUP` for `guardrailResourceGroup`.
+1. Create the pipeline from the files in the *pipelines* folder. Follow [Give the pipeline access to Azure](https://learn.microsoft.com/azure/azure-app-configuration/howto-staged-rollout-azure-pipelines#give-the-pipeline-access-to-azure) and [Create the pipeline](https://learn.microsoft.com/azure/azure-app-configuration/howto-staged-rollout-azure-pipelines#create-the-pipeline) in the first tutorial, and [Give the pipeline access to alerts](https://learn.microsoft.com/azure/azure-app-configuration/howto-guarded-rollout-azure-pipelines#give-the-pipeline-access-to-alerts) in the second tutorial. In *pipelines/beta-rollout.yml*, use `AZURE_APPCONFIGURATION_ENDPOINT` for `appConfigurationEndpoint`, and `AZURE_RESOURCE_GROUP` for `guardrailResourceGroup`.
 
 1. Set `AZURE_APPCONFIGURATION_ENDPOINT` and `APPLICATIONINSIGHTS_CONNECTION_STRING` in *app/appsettings.json* or as environment variables, and then start the app. Keep it running. The app simulates 2,000 users. Every 30 seconds, it prints how many requests got Beta and how many failed.
 
