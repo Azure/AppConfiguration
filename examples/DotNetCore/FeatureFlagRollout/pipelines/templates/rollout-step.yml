@@ -43,8 +43,9 @@ stages:
             ResourceGroupName: $(guardrailResourceGroup)
             filterType: alertrule
             alertRule: $(guardrailAlertRule)
-            # Find active alerts that fired in the past 30 days. An alert doesn't fire again while
-            # it's active, so with the default (1h), checks more than an hour apart can miss it.
+            # Find alerts that fired in the past 30 days and aren't resolved yet. Earlier alerts
+            # don't count once they're resolved. An alert doesn't fire again until it's resolved,
+            # so with the default (1h), checks more than an hour apart can miss it.
             timeRange: 30d
             alertState: New,Acknowledged,Closed
 
