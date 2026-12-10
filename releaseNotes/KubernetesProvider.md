@@ -6,8 +6,7 @@
 
 ### Enhancements
 
-* Hardened the Helm chart by quoting the `logVerbosity` value in the provider's container arguments, so the value is always rendered as a single argument. [#216](https://github.com/Azure/AppConfiguration-KubernetesProvider/pull/216)
-* Rebuilt the image with Go 1.26.12, which includes security fixes, and the latest Azure Linux 3.0 base image.
+* Hardened the Helm chart by quoting the `logVerbosity` value in the provider's container arguments. [#216](https://github.com/Azure/AppConfiguration-KubernetesProvider/pull/216)
 
 ## 2.6.9 - November 19, 2026
 
