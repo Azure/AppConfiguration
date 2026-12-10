@@ -7,6 +7,7 @@ parameters:
 - name: guardrailChecks
   type: object
   default: [1, 2, 3]
+# Minutes before each check. The alert runs every 5 minutes. A longer wait delays the rollback.
 - name: minutesBetweenChecks
   type: number
   default: 5
@@ -42,7 +43,8 @@ stages:
             ResourceGroupName: $(guardrailResourceGroup)
             filterType: alertrule
             alertRule: $(guardrailAlertRule)
-            # The alert doesn't fire again until it's resolved, so look back more than 1h (the default).
+            # Find active alerts that fired in the past 30 days. An alert doesn't fire again while
+            # it's active, so with the default (1h), checks more than an hour apart can miss it.
             timeRange: 30d
             alertState: New,Acknowledged,Closed
 
