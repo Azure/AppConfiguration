@@ -18,6 +18,10 @@ This example showcases a .NET class library Function App, which runs in-process 
 
 This example demonstrates how to enable dynamic configuration from App Configuration in a .NET console app using the minimal project template style.
 
+### [Feature Flag Rollout](./DotNetCore/FeatureFlagRollout)
+
+This example rolls out a feature flag to more and more users with Azure Pipelines, and rolls it back automatically when an Azure Monitor alert shows that requests with the feature fail more often. `azd up` creates the Azure resources, and the app simulates its own users.
+
 ### [Web App](./DotNetCore/WebDemo)
 
 This example is an ASP.NET Core web app, which uses the minimal project template style. It demonstrates how to enable dynamic configuration and use feature flags from App Configuration.

@@ -1,0 +1,25 @@
+# Sets the default percentage of the targeting filter of the feature flag.
+# Other settings of the feature flag, such as included or excluded groups and users, stay as they are.
+parameters:
+- name: percentage
+  type: number
+
+steps:
+- task: AzureCLI@2
+  displayName: Set the rollout percentage to ${{ parameters.percentage }}%
+  inputs:
+    azureSubscription: $(azureServiceConnection)
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      set -euo pipefail
+      audience=$(az appconfig feature filter show \
+        --endpoint "$(appConfigurationEndpoint)" --auth-mode login \
+        --feature "$(featureFlagName)" --filter-name Microsoft.Targeting \
+        --query 'merge([0].parameters.Audience, {DefaultRolloutPercentage: `${{ parameters.percentage }}`})' \
+        --output json)
+      az appconfig feature filter update \
+        --endpoint "$(appConfigurationEndpoint)" --auth-mode login \
+        --feature "$(featureFlagName)" --filter-name Microsoft.Targeting \
+        --filter-parameters Audience="$audience" \
+        --yes --output none

@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: feature-flag-rollout
+hooks:
+  # After azd creates the Azure resources, print the values that the app and the pipeline need.
+  postprovision:
+    windows:
+      shell: pwsh
+      run: azd env get-values
+      interactive: true
+    posix:
+      shell: sh
+      run: azd env get-values
+      interactive: true

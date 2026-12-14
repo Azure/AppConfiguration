@@ -1,0 +1,17 @@
+// Fires when requests that get the new feature fail more often than requests that don't.
+let featureName = "Beta";
+let minRequests = 100;   // Requests needed with and without the feature before the alert decides
+let maxIncrease = 0.05;  // Allowed failure rate increase with the feature: 5 percentage points
+customEvents
+| where name == "FeatureEvaluation" and tostring(customDimensions.FeatureName) == featureName
+| extend Enabled = tostring(customDimensions.Enabled) =~ "true"
+| distinct operation_Id, Enabled  // One row per request
+| join kind=inner (requests | project operation_Id, Failed = not(tobool(success))) on operation_Id
+| summarize
+    EnabledRequests = countif(Enabled), EnabledFailures = countif(Enabled and Failed),
+    DisabledRequests = countif(not(Enabled)), DisabledFailures = countif(not(Enabled) and Failed)
+| extend
+    EnabledFailureRate = 1.0 * EnabledFailures / EnabledRequests,
+    DisabledFailureRate = 1.0 * DisabledFailures / DisabledRequests
+| where EnabledRequests >= minRequests and DisabledRequests >= minRequests
+| where EnabledFailureRate - DisabledFailureRate > maxIncrease

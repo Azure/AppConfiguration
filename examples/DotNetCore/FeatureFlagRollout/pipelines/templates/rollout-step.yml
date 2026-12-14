@@ -1,0 +1,59 @@
+# One rollout step: gives the feature to a percentage of users, and then checks the guardrail alert.
+# If a check fails, the step sets the percentage back to 0%, and the later steps are skipped.
+parameters:
+- name: percentage
+  type: number
+# The alert is checked once for each number. To check more or fewer times, add or remove numbers.
+- name: guardrailChecks
+  type: object
+  default: [1, 2, 3]
+# Minutes before each check. The alert runs every 5 minutes. A longer wait delays the rollback.
+- name: minutesBetweenChecks
+  type: number
+  default: 5
+
+stages:
+- stage: Rollout_${{ parameters.percentage }}
+  displayName: Roll out to ${{ parameters.percentage }}%
+  jobs:
+  - job: Rollout
+    displayName: Roll out
+    steps:
+    - template: set-rollout-percentage.yml
+      parameters:
+        percentage: ${{ parameters.percentage }}
+
+  # At 100%, there are no users without the feature to compare with.
+  - ${{ if lt(parameters.percentage, 100) }}:
+    - job: Check
+      displayName: Check the guardrail alert
+      dependsOn: Rollout
+      pool: server
+      steps:
+      # For each check: wait, and then check the alert. If the alert fired, the check fails.
+      - ${{ each check in parameters.guardrailChecks }}:
+        - task: Delay@1
+          displayName: Wait ${{ parameters.minutesBetweenChecks }} minutes (check ${{ check }})
+          inputs:
+            delayForMinutes: ${{ parameters.minutesBetweenChecks }}
+        - task: AzureMonitor@1
+          displayName: Check the guardrail alert (check ${{ check }})
+          inputs:
+            connectedServiceNameARM: $(azureServiceConnection)
+            ResourceGroupName: $(guardrailResourceGroup)
+            filterType: alertrule
+            alertRule: $(guardrailAlertRule)
+            # Find alerts that fired in the past 30 days and aren't resolved yet. Earlier alerts
+            # don't count once they're resolved. An alert doesn't fire again until it's resolved,
+            # so with the default (1h), checks more than an hour apart can miss it.
+            timeRange: 30d
+            alertState: New,Acknowledged,Closed
+
+    - job: Rollback
+      displayName: Roll back
+      dependsOn: Check
+      condition: failed()
+      steps:
+      - template: set-rollout-percentage.yml
+        parameters:
+          percentage: 0
